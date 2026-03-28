@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>御泉 YUQUAN | 頂級溫泉飯店</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: '#F5F0E8',
+                        ink: '#2C2A29',
+                        burgundy: '#6A2B32',
+                        gold: '#B99D78',
+                        warmgray: '#8C857B'
+                    },
+                    fontFamily: {
+                        serif:['"Playfair Display"', '"Noto Serif TC"', 'serif'],
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <!-- Lenis for smooth scrolling -->
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+
+    <style>
+        /* Global & Noise Texture */
+        body {
+            background-color: #F5F0E8;
+            color: #2C2A29;
+            overflow-x: hidden;
+        }
+        .noise-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.06;
+            mix-blend-mode: multiply;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Glassmorphism Vintage Style */
+        .glass-card {
+            background: rgba(245, 240, 232, 0.4);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(185, 157, 120, 0.4);
+            box-shadow: 0 10px 40px -10px rgba(44, 42, 41, 0.1);
+        }
+
+        /* Image Filters & Hover Effects */
+        .vintage-img-container {
+            overflow: hidden;
+            position: relative;
+        }
+        .vintage-img {
+            filter: sepia(0.35) contrast(1.05) brightness(0.9) grayscale(0.2);
+            transition: filter 1s cubic-bezier(0.4, 0, 0.2, 1), transform 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: transform, filter;
+        }
+        .vintage-card:hover .vintage-img {
+            filter: sepia(0) contrast(1.1) brightness(1) grayscale(0);
+            transform: scale(1.06);
+        }
+        
+        /* Custom Text Selection */
+        ::selection {
+            background: #6A2B32;
+            color: #F5F0E8;
+        }
+
+        /* SVG Line Drawing */
+        .line-drawing path {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+        }
+
+        /* Magnetic CTA Button */
+        .cta-btn {
+            position: relative;
+            overflow: hidden;
+            transition: color 0.4s ease;
+        }
+        .cta-btn::before {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #6A2B32;
+            transition: top 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: -1;
+        }
+        .cta-btn:hover::before {
+            top: 0;
+        }
+        .cta-btn:hover {
+            color: #F5F0E8;
+            border-color: #6A2B32;
+        }
+
+        /* Hide Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F5F0E8; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #B99D78; 
+        }
+
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            mix-blend-mode: screen;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-burgundy selection:text-paper">
+
+    <!-- Global Noise Texture -->
+    <div class="noise-overlay"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full top-0 z-50 px-6 py-5 flex justify-between items-center transition-all duration-500" id="navbar">
+        <div class="flex items-center gap-2 cursor-pointer">
+            <iconify-icon icon="ph:flower-lotus-thin" class="text-3xl text-burgundy"></iconify-icon>
+            <span class="font-serif text-2xl tracking-widest text-ink font-medium">御泉</span>
+        </div>
+        
+        <div class="hidden md:flex gap-10 font-sans text-sm tracking-widest text-ink/80">
+            <a href="#about" class="hover:text-burgundy transition-colors duration-300">關於御泉</a>
+            <a href="#philosophy" class="hover:text-burgundy transition-colors duration-300">隱世哲學</a>
+            <a href="#experience" class="hover:text-burgundy transition-colors duration-300">尊榮體驗</a>
+        </div>
+
+        <div>
+            <a href="#booking" class="cta-btn border border-ink text-ink font-sans text-sm tracking-widest px-6 py-2.5 flex items-center gap-2 uppercase">
+                立即預訂
+                <iconify-icon icon="ph:arrow-right-thin" class="text-lg"></iconify-icon>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative w-full h-screen overflow-hidden flex items-center justify-center">
+        <!-- Background Image -->
+        <div class="absolute inset-0 w-full h-full z-0">
+            <img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80" 
+                 alt="Luxury Hot Spring Spa" 
+                 class="w-full h-full object-cover object-center vintage-img scale-105" 
+                 id="hero-bg">
+        </div>
+
+        <!-- Three.js Steam Canvas -->
+        <div id="canvas-container"></div>
+
+        <!-- Gradient Overlay to blend with paper background -->
+        <div class="absolute inset-0 z-10 bg-gradient-to-t from-paper via-paper/40 to-ink/30"></div>
+
+        <!-- Hero Content -->
+        <div class="relative z-20 text-center flex flex-col items-center mt-20">
+            <p class="font-sans text-gold tracking-[0.5em] text-sm mb-6 uppercase gsap-fade-up">Premium Hot Spring Resort</p>
+            <h1 class="font-serif text-6xl md:text-8xl lg:text-[140px] text-ink leading-tight tracking-wider mb-4 gsap-fade-up" style="text-shadow: 0 4px 20px rgba(245,240,232,0.4);">
+                頂級<span class="italic text-burgundy font-light">溫泉</span>飯店
+            </h1>
+            
+            <!-- SVG Abstract Decoration -->
+            <svg class="line-drawing w-48 h-12 mt-8 gsap-fade-up" viewBox="0 0 200 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 25 Q 50 5, 100 25 T 190 25" stroke="#B99D78" stroke-width="1" fill="transparent"/>
+                <circle cx="100" cy="25" r="3" fill="#6A2B32"/>
+            </svg>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 gsap-fade-up">
+            <span class="font-sans text-xs tracking-widest text-ink/60 writing-vertical-rl">SCROLL</span>
+            <div class="w-[1px] h-12 bg-ink/30 relative overflow-hidden">
+                <div class="w-full h-full bg-burgundy absolute top-[-100%] animate-[scroll_1.5s_ease-in-out_infinite]"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- About / Story Section -->
+    <section id="about" class="py-32 px-6 md:px-20 relative bg-paper z-20">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row gap-20 items-center">
+            <div class="w-full md:w-1/2 relative">
+                <div class="absolute -top-10 -left-10 w-32 h-32 border border-gold/40 z-0 hidden md:block"></div>
+                <img src="https://images.unsplash.com/photo-1578307455855-bc951ceca121?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" 
+                     alt="Traditional Architecture" 
+                     class="relative z-10 w-full aspect-[4/5] object-cover shadow-2xl filter sepia-[0.2] contrast-125">
+                <div class="absolute -bottom-8 -right-8 bg-paper p-6 glass-card z-20 max-w-[200px] gsap-fade-left">
+                    <p class="font-serif text-lg text-burgundy italic">"隱於山林，歸於寧靜"</p>
+                </div>
+            </div>
+            
+            <div class="w-full md:w-1/2 flex flex-col gap-8 gsap-fade-up-stagger">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-[1px] bg-gold"></div>
+                    <span class="font-sans text-xs tracking-widest text-warmgray uppercase">The Story</span>
+                </div>
+                <h2 class="font-serif text-4xl md:text-5xl leading-snug text-ink">沉澱百年時光<br>洗滌塵世浮華</h2>
+                <p class="font-sans text-ink/70 leading-loose text-justify font-light">
+                    御泉座落於群山環抱的隱秘之谷，傳承百年的款待精神，結合現代頂級工藝美學。我們深信，真正的奢華不在於繁複的裝飾，而在於那份能讓人瞬間卸下心防、回歸本真的純粹寧靜。
+                </p>
+                <div class="mt-4">
+                    <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Detail" class="w-32 h-20 object-cover filter grayscale opacity-80">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Value Propositions (Asymmetrical Grid) -->
+    <section id="philosophy" class="py-32 px-6 md:px-12 relative bg-paper z-20 overflow-hidden">
+        <!-- Background decorative text -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[15vw] font-serif text-ink/[0.03] whitespace-nowrap pointer-events-none select-none">
+            PHILOSOPHY
+        </div>
+
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-24 gsap-fade-up">
+                <iconify-icon icon="ph:sparkle-thin" class="text-4xl text-gold mb-4"></iconify-icon>
+                <h2 class="font-serif text-4xl md:text-5xl text-ink">御泉三詠</h2>
+                <p class="font-sans tracking-widest text-warmgray mt-4 text-sm">三大核心價值，詮釋當代頂級旅宿</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12 relative z-10">
+                
+                <!-- Card 1 -->
+                <div class="vintage-card group relative mt-0 md:mt-12">
+                    <div class="vintage-img-container aspect-[3/4] mb-8">
+                        <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="尊榮至上" class="w-full h-full object-cover vintage-img">
+                    </div>
+                    <div class="glass-card p-8 absolute bottom-0 left-4 right-4 translate-y-1/2 transition-transform duration-500 group-hover:-translate-y-4">
+                        <span class="font-serif text-4xl text-gold/30 absolute -top-4 -right-2">01</span>
+                        <h3 class="font-serif text-2xl text-burgundy mb-3 tracking-wide">尊榮至上</h3>
+                        <div class="w-8 h-[1px] bg-gold mb-4 transition-all duration-300 group-hover:w-16"></div>
+                        <p class="font-sans text-sm text-ink/80 leading-relaxed font-light">配備專屬私人管家，為您提供無微不至的客製化款待。從抵達那一刻起，體驗超越期待的極致服務。</p>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="vintage-card group relative mt-0 md:mt-32">
+                    <div class="vintage-img-container aspect-[3/4] mb-8">
+                        <img src="https://images.unsplash.com/photo-1599557989938-160c8cb0a623?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="極致品味" class="w-full h-full object-cover vintage-img">
+                    </div>
+                    <div class="glass-card p-8 absolute bottom-0 left-4 right-4 translate-y-1/2 transition-transform duration-500 group-hover:-translate-y-4">
+                        <span class="font-serif text-4xl text-gold/30 absolute -top-4 -right-2">02</span>
+                        <h3 class="font-serif text-2xl text-burgundy mb-3 tracking-wide">極致品味</h3>
+                        <div class="w-8 h-[1px] bg-gold mb-4 transition-all duration-300 group-hover:w-16"></div>
+                        <p class="font-sans text-sm text-ink/80 leading-relaxed font-light">嚴選百年古木與侘寂美學建築語彙。米其林星級主廚融合在地旬味，為您的味蕾獻上藝術般的饗宴。</p>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="vintage-card group relative mt-0 md:mt-0">
+                    <div class="vintage-img-container aspect-[3/4] mb-8">
+                        <img src="https://images.unsplash.com/photo-1507652313651-74bfbb12cb11?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="絕對私密" class="w-full h-full object-cover vintage-img">
+                    </div>
+                    <div class="glass-card p-8 absolute bottom-0 left-4 right-4 translate-y-1/2 transition-transform duration-500 group-hover:-translate-y-4">
+                        <span class="font-serif text-4xl text-gold/30 absolute -top-4 -right-2">03</span>
+                        <h3 class="font-serif text-2xl text-burgundy mb-3 tracking-wide">絕對私密</h3>
+                        <div class="w-8 h-[1px] bg-gold mb-4 transition-all duration-300 group-hover:w-16"></div>
+                        <p class="font-sans text-sm text-ink/80 leading-relaxed font-light">全館皆為專屬獨立湯屋，採用隱蔽動線設計。在不被打擾的私人空間裡，盡享天然療癒之泉。</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Parallax Image Divider -->
+    <section class="w-full h-[60vh] relative overflow-hidden mt-32">
+        <div class="absolute inset-0 bg-ink/40 z-10 mix-blend-multiply"></div>
+        <img src="https://images.unsplash.com/photo-1528698827591-e19ccd7bc23d?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" 
+             alt="Tea Details" 
+             class="w-full h-[120%] object-cover absolute top-0 left-0 z-0" 
+             id="parallax-img">
+        <div class="absolute inset-0 z-20 flex items-center justify-center">
+            <h2 class="font-serif text-4xl md:text-6xl text-paper tracking-widest text-center leading-normal" style="text-shadow: 0 4px 12px rgba(0,0,0,0.5);">
+                " 一期一會 <br> <span class="text-2xl md:text-3xl italic text-gold font-light mt-4 block">Treasure every encounter.</span> "
+            </h2>
+        </div>
+    </section>
+
+    <!-- Call to Action Section -->
+    <section id="booking" class="py-32 px-6 relative bg-paper z-20">
+        <div class="max-w-4xl mx-auto text-center glass-card p-12 md:p-20 relative overflow-hidden">
+            <!-- Decorative Corners -->
+            <div class="absolute top-4 left-4 w-8 h-8 border-t border-l border-gold/50"></div>
+            <div class="absolute top-4 right-4 w-8 h-8 border-t border-r border-gold/50"></div>
+            <div class="absolute bottom-4 left-4 w-8 h-8 border-b border-l border-gold/50"></div>
+            <div class="absolute bottom-4 right-4 w-8 h-8 border-b border-r border-gold/50"></div>
+
+            <iconify-icon icon="ph:key-thin" class="text-5xl text-burgundy mb-6"></iconify-icon>
+            <h2 class="font-serif text-4xl md:text-5xl text-ink mb-6">預約您的專屬寧靜</h2>
+            <p class="font-sans text-ink/70 font-light leading-relaxed mb-12 max-w-lg mx-auto">
+                遠離塵囂，踏入御泉的隱秘之境。讓溫熱的泉水與極致的款待，為您重新注入生活的美好能量。
+            </p>
+            
+            <button class="cta-btn border border-ink text-ink font-sans text-lg tracking-[0.2em] px-12 py-4 flex items-center gap-4 mx-auto uppercase group" id="final-cta">
+                立即預訂
+                <iconify-icon icon="ph:arrow-right-thin" class="text-2xl transition-transform group-hover:translate-x-2"></iconify-icon>
+            </button>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-ink text-paper py-16 px-6 relative z-20 border-t border-gold/20">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="flex flex-col items-center md:items-start gap-2">
+                <div class="flex items-center gap-2">
+                    <iconify-icon icon="ph:flower-lotus-thin" class="text-2xl text-gold"></iconify-icon>
+                    <span class="font-serif text-2xl tracking-widest text-paper">御泉</span>
+                </div>
+                <p class="font-sans text-xs text-paper/50 tracking-widest">Premium Hot Spring Hotel</p>
+            </div>
+            
+            <div class="flex gap-8 font-sans text-xs tracking-widest text-paper/70">
+                <a href="#" class="hover:text-gold transition-colors">隱私政策</a>
+                <a href="#" class="hover:text-gold transition-colors">服務條款</a>
+                <a href="#" class="hover:text-gold transition-colors">聯絡我們</a>
+            </div>
+            
+            <div class="text-xs font-sans text-paper/30 tracking-widest">
+                &copy; 2026 YUQUAN ONSEN. ALL RIGHTS RESERVED.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts for Animations and Interactions -->
+    <script>
+        // 1. Setup Smooth Scrolling (Lenis)
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            direction: 'vertical',
+            gestureDirection: 'vertical',
+            smooth: true,
+            mouseMultiplier: 1,
+            smoothTouch: false,
+            touchMultiplier: 2,
+            infinite: false,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // Sync GSAP ScrollTrigger with Lenis
+        gsap.registerPlugin(ScrollTrigger);
+        
+        // 2. Navbar Background Transition
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('glass-card');
+                navbar.classList.remove('py-5');
+                navbar.classList.add('py-3');
+            } else {
+                navbar.classList.remove('glass-card');
+                navbar.classList.add('py-5');
+                navbar.classList.remove('py-3');
+            }
+        });
+
+        // 3. GSAP Entrance Animations
+        // Hero Elements
+        gsap.fromTo('.gsap-fade-up', 
+            { y: 40, opacity: 0 }, 
+            { y: 0, opacity: 1, duration: 1.2, stagger: 0.2, ease: 'power3.out', delay: 0.5 }
+        );
+
+        // SVG Line Drawing (Anime.js)
+        anime({
+            targets: '.line-drawing path',
+            strokeDashoffset:[anime.setDashoffset, 0],
+            easing: 'easeInOutSine',
+            duration: 2000,
+            delay: 1000,
+            direction: 'alternate',
+            loop: false
+        });
+
+        // ScrollTrigger Animations
+        gsap.utils.toArray('.gsap-fade-left').forEach(el => {
+            gsap.from(el, {
+                scrollTrigger: {
+                    trigger: el,
+                    start: 'top 85%'
+                },
+                x: -50,
+                opacity: 0,
+                duration: 1.5,
+                ease: 'power3.out'
+            });
+        });
+
+        gsap.from('.gsap-fade-up-stagger > *', {
+            scrollTrigger: {
+                trigger: '.gsap-fade-up-stagger',
+                start: 'top 80%'
+            },
+            y: 30,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.2,
+            ease: 'power3.out'
+        });
+
+        // Value Cards Stagger
+        gsap.from('.vintage-card', {
+            scrollTrigger: {
+                trigger: '#philosophy',
+                start: 'top 70%'
+            },
+            y: 100,
+            opacity: 0,
+            duration: 1.2,
+            stagger: 0.2,
+            ease: 'power3.out'
+        });
+
+        // Parallax Effect
+        gsap.to('#parallax-img', {
+            scrollTrigger: {
+                trigger: '#parallax-img',
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true
+            },
+            y: '20%',
+            ease: 'none'
+        });
+
+        // Hero Image subtle zoom scale on scroll
+        gsap.to('#hero-bg', {
+            scrollTrigger: {
+                trigger: 'header',
+                start: 'top top',
+                end: 'bottom top',
+                scrub: true
+            },
+            y: '15%',
+            scale: 1.1,
+            ease: 'none'
+        });
+
+        // 4. Three.js Subtle Steam/Dust Particle System for Hero (Vintage Artsy Vibe)
+        const initThreeJS = () => {
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 100;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // Create particles
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 300; // Low count for subtlety
+            const posArray = new Float32Array(particlesCount * 3);
+            const scaleArray = new Float32Array(particlesCount);
+
+            for(let i = 0; i < particlesCount * 3; i+=3) {
+                // Spread across the screen
+                posArray[i] = (Math.random() - 0.5) * 300;     // x
+                posArray[i+1] = (Math.random() - 0.5) * 300;   // y
+                posArray[i+2] = (Math.random() - 0.5) * 100;   // z
+                scaleArray[i/3] = Math.random();
+            }
+
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            particlesGeometry.setAttribute('aScale', new THREE.BufferAttribute(scaleArray, 1));
+
+            // Custom Shader Material for warm glowing dust/steam
+            const material = new THREE.ShaderMaterial({
+                transparent: true,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending,
+                uniforms: {
+                    uTime: { value: 0 },
+                    uColor: { value: new THREE.Color('#B99D78') } // Gold tint
+                },
+                vertexShader: `
+                    uniform float uTime;
+                    attribute float aScale;
+                    void main() {
+                        vec4 modelPosition = modelMatrix * vec4(position, 1.0);
+                        
+                        // Subtle upward drift and sine wave wobble
+                        modelPosition.y += sin(uTime * 0.2 + modelPosition.x) * 10.0 + (uTime * 2.0);
+                        modelPosition.x += cos(uTime * 0.1 + modelPosition.y) * 5.0;
+                        
+                        // Loop particles back to bottom
+                        if(modelPosition.y > 150.0) {
+                            modelPosition.y = -150.0;
+                        }
+
+                        vec4 viewPosition = viewMatrix * modelPosition;
+                        vec4 projectedPosition = projectionMatrix * viewPosition;
+                        gl_Position = projectedPosition;
+                        
+                        // Size variation
+                        gl_PointSize = 4.0 * aScale * (100.0 / -viewPosition.z);
+                    }
+                `,
+                fragmentShader: `
+                    uniform vec3 uColor;
+                    void main() {
+                        // Create soft circle
+                        float distanceToCenter = distance(gl_PointCoord, vec2(0.5));
+                        float strength = 0.05 / distanceToCenter - 0.1;
+                        
+                        if(strength < 0.0) discard;
+                        
+                        gl_FragColor = vec4(uColor, strength * 0.4); // Low opacity
+                    }
+                `
+            });
+
+            const particlesMesh = new THREE.Points(particlesGeometry, material);
+            scene.add(particlesMesh);
+
+            // Animation Loop
+            const clock = new THREE.Clock();
+            
+            const animate = () => {
+                const elapsedTime = clock.getElapsedTime();
+                material.uniforms.uTime.value = elapsedTime;
+                
+                // Slow rotation of entire system
+                particlesMesh.rotation.y = elapsedTime * 0.02;
+
+                renderer.render(scene, camera);
+                requestAnimationFrame(animate);
+            }
+            animate();
+
+            // Resize Handler
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        };
+
+        // Initialize ThreeJS Background
+        initThreeJS();
+
+        // Keyframes for custom scroll indicator animation
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = `
+            @keyframes scroll {
+                0% { top: -100%; }
+                50% { top: 100%; }
+                100% { top: 100%; }
+            }
+        `;
+        document.head.appendChild(styleSheet);
+        
+    </script>
+</body>
+</html>
